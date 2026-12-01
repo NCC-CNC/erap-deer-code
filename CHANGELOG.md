@@ -30,6 +30,8 @@
   input. The prioritizr optimization chain lives in-repo under
   `data_prep/8 prioritizr/`, feeding `ERAPs_v2` for `setup.toml` to
   reference.
+- prioritizr now uses species goals calculated from the species full range
+  clipped to the terrestrial land base.
 - New `data_prep/` folder for one-time GIS prep scripts that run before the
   pipeline: ecoregions (CTEF v2.2), Priority Landscapes x ecoregions
   overlap attribution, CPCAD+NCC 2025 (unclipped and terrestrial-clipped),
