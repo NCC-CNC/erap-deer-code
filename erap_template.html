@@ -169,6 +169,7 @@ const fmt = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 const nf  = n => Number(n).toLocaleString(LABELS.locale);
 const fx  = (n,d=1) => Number(n).toFixed(d);
 const pct1n = n => (n > 0 && n < 1) ? "<1" : fx(n); // no % sign: used under the "Land %" / "Terr %" column headings
+const fxCover = n => fx(n, n < 0.5 ? 2 : 1); // extra precision below 0.5% so a tiny but real cover % doesn't display as "0.0%"
 
 function tile(label, value){
   return `<div style="flex:1;background:rgba(255,255,255,.09);border-radius:8px;padding:14px 16px;">
@@ -283,7 +284,7 @@ function habAreaRow(h){
   return `<div style="background:rgba(255,255,255,.09);border-radius:8px;padding:8px 13px;">
     <div style="font-family:var(--serif);font-size:12.5px;font-weight:700;margin-bottom:6px;">${esc(h.name)}</div>
     <div style="display:flex;gap:12px;">
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;">${fx(h.coverPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habOfLandscape)}</div></div>
+      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;">${fxCover(h.coverPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habOfLandscape)}</div></div>
       <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--light-green);line-height:1;">${fx(h.protectedPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habProtected)}</div></div>
       <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--yellow);line-height:1;">${fx(h.wtwPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habWtw)}</div></div>
     </div>
