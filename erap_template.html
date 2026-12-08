@@ -26,8 +26,6 @@
   .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;}
   .tile-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;}
   .val-serif{font-family:var(--serif);font-weight:600;line-height:1;}
-  .hab>div[style*="border-radius:8px"]{padding:5px 13px !important;}
-  .hab>div[style*="border-radius:8px"]>div:first-child{margin-bottom:4px !important;}
   .terr-wrap{display:flex;gap:14px;}
   .terr-wrap>div{flex:1;min-width:0;}
   .terr-t{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8.5px;}
@@ -72,11 +70,11 @@ const REPORT_DATA = {
     { name: "Urban and built up", pct: 0.2 }
   ],
   habitatArea: [
-    { name: "Forest",     coverPct: 76.4, protectedPct: 1.7, wtwPct: 23.2 },
-    { name: "Grassland",  coverPct: 0.1,  protectedPct: 6.8, wtwPct: 33.1 },
-    { name: "Wetland",    coverPct: 4.5,  protectedPct: 1.6, wtwPct: 18.0 },
-    { name: "Peatlands",  coverPct: 0,    protectedPct: 0,   wtwPct: 0 },
-    { name: "Lakes",      coverPct: 1.0,  protectedPct: 5.1, wtwPct: 40.0 }
+    { name: "Forest",     coverPct: 76.4, ha: 764000, protectedPct: 1.7, wtwPct: 23.2 },
+    { name: "Grassland",  coverPct: 0.1,  ha: 1000,   protectedPct: 6.8, wtwPct: 33.1 },
+    { name: "Wetland",    coverPct: 4.5,  ha: 45000,  protectedPct: 1.6, wtwPct: 18.0 },
+    { name: "Peatlands",  coverPct: 0,    ha: 0,      protectedPct: 0,   wtwPct: 0 },
+    { name: "Lakes",      coverPct: 1.0,  ha: 10000,  protectedPct: 5.1, wtwPct: 40.0 }
   ],
   habitatLinear: [
     { name: "Rivers",     km: 60915, protectedPct: 2.3, wtwPct: 23.0 },
@@ -140,12 +138,13 @@ const LABELS = {
   unprotectedMix: "Unprotected areas are a mix of intact and modified land",
   pressuresTitle: "Pressures — % of landscape*",
   pressuresFootnote: "*Pressures can overlap so sums may not match modified %",
-  habitatAreaTitle: "Area habitats — % of landscape cover*",
-  habitatAreaFootnote: "*Habitats overlap so total % may exceed 100",
-  habitatLinearTitle: "Linear habitats — total in landscape",
+  habitatAreaTitle: "Area habitats - protection and goals",
+  habitatAreaFootnote: "Small white bars show % of landscape covered. Habitats can overlap so sum may exceed 100%. Large bars show % of habitat protected relative to a 30% goal and a Where to Work goal for adequate species protection.",
+  habitatLinearTitle: "Linear habitats - protection and goals",
   habOfLandscape: "of landscape",
-  habProtected: "protected",
-  habWtw: "Where to Work priority",
+  habProtectedLabel: "Protected:",
+  hab30GoalLabel: "30% goal",
+  habWtwGoalLabel: "WTW goal:",
   habLinearInLandscape: "in landscape",
   habLinearKmUnit: "km",
   actionsTitle: "Action recommendations",
@@ -280,31 +279,51 @@ function pressuresBlock(list){
   </div>`;
 }
 
-function habAreaRow(h){
-  return `<div style="background:rgba(255,255,255,.09);border-radius:8px;padding:8px 13px;">
-    <div style="font-family:var(--serif);font-size:12.5px;font-weight:700;margin-bottom:6px;">${esc(h.name)}</div>
-    <div style="display:flex;gap:12px;">
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;">${fxCover(h.coverPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habOfLandscape)}</div></div>
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--light-green);line-height:1;">${fx(h.protectedPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habProtected)}</div></div>
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--yellow);line-height:1;">${fx(h.wtwPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habWtw)}</div></div>
-    </div>
-  </div>`;
-}
-
-function habLinearRow(h){
-  return `<div style="background:rgba(255,255,255,.09);border-radius:8px;padding:8px 13px;">
-    <div style="font-family:var(--serif);font-size:12.5px;font-weight:700;margin-bottom:6px;">${esc(h.name)}</div>
-    <div style="display:flex;gap:12px;">
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;line-height:1;">${nf(Math.round(h.km))} ${esc(LABELS.habLinearKmUnit)}</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habLinearInLandscape)}</div></div>
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--light-green);line-height:1;">${fx(h.protectedPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habProtected)}</div></div>
-      <div style="flex:1;"><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--yellow);line-height:1;">${fx(h.wtwPct)}%</div><div style="font-size:9px;color:#cfe3c2;margin-top:4px;">${esc(LABELS.habWtw)}</div></div>
-    </div>
+// Habitat cards: green bar = % of the habitat protected; white tick = 30% goal; yellow tick = WTW goal (protected + WTW %).
+// Bars run 0-100% of the habitat. The thin white bar under the name shows how much of the landscape the habitat covers (0-100%).
+function habCard(h, linear){
+  const BW = 326, BY = 24, BH = 14, px = v => v / 100 * BW;
+  const prot = h.protectedPct, goal = Math.min(100, h.protectedPct + h.wtwPct);
+  const tick = (x, c) => `<div style="position:absolute;left:${x - 1}px;top:${BY - 4}px;height:${BH + 8}px;width:2px;background:${c};"></div>`;
+  // Labels sit above the bar (2 lines); one that would overlap another drops below the bar (1 line).
+  const items = [
+    { x: 0,        w: 48, wb: 66, k: LABELS.habProtectedLabel, p: fx(prot) + "%", c: "#eaf3e2" },
+    { x: px(30),   w: 36, wb: 36, k: LABELS.hab30GoalLabel,    p: "",             c: "#eaf3e2", tick: 1 },
+    { x: px(goal), w: 50, wb: 66, k: LABELS.habWtwGoalLabel,   p: fx(goal) + "%", c: "var(--yellow)", tick: 1 }
+  ].sort((a, b) => a.x - b.x);
+  const top = [], bot = [];
+  const labels = items.map(it => {
+    let x0 = Math.min(it.x + (it.tick ? 3 : 0), BW - it.w), lane = "t";
+    if (top.some(t => x0 < t[1] && x0 + it.w > t[0])) {
+      lane = "b"; x0 = Math.min(it.x + (it.tick ? 3 : 0), BW - it.wb);
+      bot.forEach(t => { if (x0 < t[1] && x0 + it.wb > t[0]) x0 = t[1] + 6; });
+      bot.push([x0, x0 + it.wb]);
+    } else top.push([x0, x0 + it.w]);
+    const st = `position:absolute;left:${x0}px;font-size:8.5px;line-height:1.15;white-space:nowrap;color:${it.c};`;
+    const k = esc(it.k);
+    return lane === "t"
+      ? `<div style="${st}top:0;">${it.p ? `${k}<br><b>${it.p}</b>` : k}</div>`
+      : `<div style="${st}top:${BY + BH + 4}px;">${it.p ? `${k} <b>${it.p}</b>` : k}</div>`;
+  }).join('');
+  const bar = `<div style="position:absolute;left:0;top:${BY}px;width:${BW}px;height:${BH}px;background:rgba(255,255,255,.16);"></div>
+    <div style="position:absolute;left:0;top:${BY}px;width:${px(prot)}px;height:${BH}px;background:var(--light-green);"></div>
+    ${tick(px(30), "#eaf3e2")}${tick(px(goal), "var(--yellow)")}`;
+  const big = txt => `<span style="font-family:var(--serif);font-size:15px;font-weight:700;line-height:1;">${txt}</span>`;
+  const total = linear
+    ? `<div style="margin-top:1px;white-space:nowrap;">${big(nf(Math.round(h.km)) + ' ' + esc(LABELS.habLinearKmUnit))}</div><div style="font-size:8.5px;color:#cfe3c2;line-height:1.2;margin-top:1px;">${esc(LABELS.habLinearInLandscape)}</div>`
+    : `<div style="margin-top:1px;white-space:nowrap;">${big(fxCover(h.coverPct) + '%')} <span style="font-size:8.5px;color:#cfe3c2;">${esc(LABELS.habOfLandscape)}</span></div><div style="font-size:8.5px;color:#cfe3c2;line-height:1.2;margin-top:1px;">${nf(Math.round(h.ha))} ${esc(LABELS.areaUnit)}</div>`;
+  const cover = linear ? '' : `<div style="height:4px;width:80px;background:rgba(255,255,255,.16);margin-top:3px;"><div style="height:4px;width:${Math.max(1, h.coverPct * 0.8)}px;background:#eaf3e2;"></div></div>`;
+  const empty = linear ? !h.km : !h.coverPct;
+  return `<div style="display:flex;gap:10px;height:66px;box-sizing:border-box;padding:6px 10px;background:rgba(255,255,255,.09);border-radius:8px;opacity:${empty ? .55 : 1};">
+    <div style="width:110px;flex:none;"><div style="font-family:var(--serif);font-size:12.5px;font-weight:700;line-height:1.1;">${esc(h.name)}</div>
+      ${total}${cover}</div>
+    <div style="position:relative;width:${BW}px;flex:none;">${bar}${labels}</div>
   </div>`;
 }
 
 function habitatColumn(D){
-  const area   = (D.habitatArea   || []).map(habAreaRow).join('');
-  const linear = (D.habitatLinear || []).map(habLinearRow).join('');
+  const area   = (D.habitatArea   || []).map(h => habCard(h, false)).join('');
+  const linear = (D.habitatLinear || []).map(h => habCard(h, true)).join('');
   return `<div class="hab" style="display:flex;flex-direction:column;gap:6px;">
     <div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:#cfe3c2;">${esc(LABELS.habitatAreaTitle)}</div>
     ${area}

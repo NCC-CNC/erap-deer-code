@@ -103,12 +103,13 @@ TEMPLATE_LABELS <- list(
     unprotectedMix = "Unprotected areas are a mix of intact and modified land",
     pressuresTitle = "Pressures \u2014 % of landscape*",
     pressuresFootnote = "*Pressures can overlap so sums may not match modified %",
-    habitatAreaTitle = "Area habitats \u2014 % of landscape cover*",
-    habitatAreaFootnote = "*Habitats overlap so total % may exceed 100",
-    habitatLinearTitle = "Linear habitats \u2014 total in landscape",
+    habitatAreaTitle = "Area habitats - protection and goals",
+    habitatAreaFootnote = "Small white bars show % of landscape covered. Habitats can overlap so sum may exceed 100%. Large bars show % of habitat protected relative to a 30% goal and a Where to Work goal for adequate species protection.",
+    habitatLinearTitle = "Linear habitats - protection and goals",
     habOfLandscape = "of landscape",
-    habProtected = "protected",
-    habWtw = "Where to Work priority",
+    habProtectedLabel = "Protected:",
+    hab30GoalLabel = "30% goal",
+    habWtwGoalLabel = "WTW goal:",
     habLinearInLandscape = "in landscape",
     habLinearKmUnit = "km",
     actionsTitle = "Action recommendations",
@@ -176,6 +177,7 @@ build_report_data <- function(row, species_tab, actions_tab, territories_tab, lo
     list(
       name         = unname(L$habitat_area[[hab]]),
       coverPct     = row[[paste0("pcnt_landscape_", hab, "_cover")]],
+      ha           = row[[paste0(hab, "_ha")]],
       protectedPct = row[[paste0("pcnt_", hab, "_protected")]],
       wtwPct       = row[[paste0("pcnt_", hab, "_wtw")]]
     )
