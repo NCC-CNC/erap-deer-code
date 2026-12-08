@@ -62,3 +62,10 @@ template_path = "erap_template.html"
 logo_path = "NCC_Wordmark_E_Logo_KO.png"
 logo_path_fr = "NCC_Wordmark_F_Logo_KO.png"
 profiles_dir = "C:/Users/marc.edwards/Documents/PROJECTS/ERAPs_v2/output/profiles/priority_landscapes"
+
+[gis_export]
+# R/11_gis_export.R -- one folder per Priority Landscape under here, holding
+# every input layer clipped to that landscape. Not present in
+# setup_ecoregions.toml -- that run skips this step entirely, since it's
+# Priority-Landscapes-only.
+output_dir = "C:/Users/marc.edwards/Documents/PROJECTS/ERAPs_v2/GIS_output"

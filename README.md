@@ -58,12 +58,13 @@ The WTW opportunity-map solve, run ecozone by ecozone then merged:
 8. `08_actions.R` -- action-recommendation trigger flags, joined against `tables/ERAP Action recommendation reference.xlsx`.
 9. `09_gather_and_write.R` -- joins every step's checkpoint table, converts units, rounds, and writes the final CSV + spatial output.
 10. `10_build_profiles.R` -- renders the per-landscape PDF report cards.
+11. `11_gis_export.R` -- Priority-Landscapes-only: exports every input layer clipped to the marine extent of each Priority Landscape, one folder per landscape, as a data package for external users. No-op when the active config has no `[gis_export]` section.
 
-Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vector/raster readers), `fct_intersect_vector_value.py`/`fct_intersect_raster_value.R` (bulk vector/raster intersection against all landscapes at once), `fct_build_species_tab.R` (species stack + metadata join), `fct_calculate_targets.R` (Rodrigues-style conservation targets), `fct_create_1km_grid.R` (AOI-to-grid, used by the prioritizr chain).
+Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vector/raster readers), `fct_intersect_vector_value.py`/`fct_intersect_raster_value.R` (bulk vector/raster intersection against all landscapes at once), `fct_build_species_tab.R` (species stack + metadata join), `fct_calculate_targets.R` (Rodrigues-style conservation targets), `fct_create_1km_grid.R` (AOI-to-grid, used by the prioritizr chain), `fct_gis_export.py` (clip/copy one input layer to one named landscape, used only by `11_gis_export.R`).
 
 ## Config files
 
-- `setup_ecoregions.toml` / `setup_priority_landscapes.toml` -- all pipeline paths and parameters, one per landscape set.
+- `setup_ecoregions.toml` / `setup_priority_landscapes.toml` -- all pipeline paths and parameters, one per landscape set. Only `setup_priority_landscapes.toml` has a `[gis_export]` section, controlling `11_gis_export.R`.
 - `arcgis_config.toml` -- local path to the ArcGIS Pro Python environment.
 
 ## Input data

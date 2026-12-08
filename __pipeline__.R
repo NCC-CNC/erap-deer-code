@@ -65,5 +65,8 @@ build_profiles(cfg, final_tab, species_out$species_tab, actions_out$actions_long
 # Once labels_fr/actions translations are in, also run:
 # build_profiles(cfg, final_tab, species_out$species_tab, actions_out$actions_long, lang = "fr")
 
+source("R/11_gis_export.R")
+gis_export(cfg, landscapes, species_out$species_tab)
+
 end_time <- Sys.time()
 print(end_time - start_time)
