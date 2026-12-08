@@ -12,6 +12,14 @@
 # imported since this clip skips the dissolve step entirely and so never
 # hits the Dissolve-specific ERROR 160196 that file's dissolve_with_repair()
 # guards against.
+#
+# Rasters go through arcpy's core Clip tool (clipping_geometry=
+# "ClippingGeometry", so cells outside the landscape polygon are set to
+# NoData, not just cropped to its bounding box) rather than terra -- on
+# these large national on-disk rasters, terra::crop(..., mask=TRUE) was
+# confirmed to silently replace every valid cell's real value with the
+# mask indicator (1) instead of preserving it. Clip is a Data Management
+# tool, not Spatial Analyst, so it needs no extra license.
 
 import arcpy
 
@@ -54,6 +62,25 @@ def copy_landscape_feature(landscape_fc, landscape_id_field, landscape_name, out
     finally:
         arcpy.management.Delete(layer)
     return out_fc
+
+
+def clip_raster_to_landscape(input_raster, landscape_fc, landscape_id_field, landscape_name, out_raster):
+    """Clips input_raster to the single landscape feature named landscape_name,
+    setting cells outside the polygon to NoData, writing out_raster."""
+    layer = _select_landscape(landscape_fc, landscape_id_field, landscape_name)
+    try:
+        arcpy.management.Clip(
+            in_raster=input_raster,
+            rectangle="#",
+            out_raster=out_raster,
+            in_template_dataset=layer,
+            nodata_value="#",
+            clipping_geometry="ClippingGeometry",
+            maintain_clipping_extent="NO_MAINTAIN_EXTENT",
+        )
+    finally:
+        arcpy.management.Delete(layer)
+    return out_raster
 
 
 def ensure_file_gdb(folder, name):

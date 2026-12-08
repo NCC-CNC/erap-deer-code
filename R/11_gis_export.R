@@ -1,4 +1,3 @@
-source("R/fct_read_raster.R")
 reticulate::source_python("R/fct_gis_export.py", envir = globalenv())
 
 # Exports a clipped copy of every pipeline input layer, one folder per
@@ -62,12 +61,8 @@ gis_export <- function(cfg, landscapes, species_tab) {
     copy_landscape_feature(terrestrial_path, name_col, landscape_name, file.path(gdb_path, "priority_landscape_terrestrial"))
     copy_landscape_feature(marine_path,      name_col, landscape_name, file.path(gdb_path, "priority_landscape_marine"))
 
-    marine_row  <- landscapes$marine_sf[landscapes$marine_sf$landscape_id == landscape_name, ]
-    marine_vect <- terra::vect(marine_row)
     for (name in names(raster_inputs)) {
-      r      <- read_raster(raster_inputs[[name]])
-      r_clip <- terra::crop(r, marine_vect, mask = TRUE)
-      terra::writeRaster(r_clip, file.path(rasters_dir, paste0(name, ".tif")), overwrite = TRUE)
+      clip_raster_to_landscape(raster_inputs[[name]], marine_path, name_col, landscape_name, file.path(rasters_dir, paste0(name, ".tif")))
     }
 
     readr::write_excel_csv(
