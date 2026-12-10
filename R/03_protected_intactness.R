@@ -61,5 +61,13 @@ protected_intactness <- function(cfg, landscapes) {
   out$protected_intact_pcnt   <- round(out$protected_intact_km2   / denom * 100, 2)
   out$protected_modified_pcnt <- round(out$protected_modified_km2 / denom * 100, 2)
 
+  # Unprotected remainder of intact/modified -- erap-deer-code#41. Derived
+  # from the already-rounded pcnt columns above (not the raw km2 values)
+  # so this matches exactly what the report card template used to compute
+  # on the fly; the extra round() just cleans up floating-point noise from
+  # subtracting two rounded values (e.g. 67.4 - 1.2 = 66.19999999999999).
+  out$unprotected_intact_pcnt   <- round(out$intact_pcnt   - out$protected_intact_pcnt,   2)
+  out$unprotected_modified_pcnt <- round(out$modified_pcnt - out$protected_modified_pcnt, 2)
+
   out
 }
