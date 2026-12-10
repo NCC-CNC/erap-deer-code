@@ -227,10 +227,12 @@ build_report_data <- function(row, species_tab, actions_tab, territories_tab, lo
     overview      = list(protectedPct = row$protected_pcnt, wtwPct = row$wtw_percent),
     species       = sp,
     intactness    = list(
-      intactPct            = row$intact_pcnt,
-      modifiedPct          = row$modified_pcnt,
-      protectedIntactPct   = row$protected_intact_pcnt,
-      protectedModifiedPct = row$protected_modified_pcnt
+      intactPct              = row$intact_pcnt,
+      modifiedPct            = row$modified_pcnt,
+      protectedIntactPct     = row$protected_intact_pcnt,
+      protectedModifiedPct   = row$protected_modified_pcnt,
+      unprotectedIntactPct   = row$unprotected_intact_pcnt,
+      unprotectedModifiedPct = row$unprotected_modified_pcnt
     ),
     pressures     = pressures,
     habitatArea   = habitat_area,

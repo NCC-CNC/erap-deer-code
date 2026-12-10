@@ -17,14 +17,18 @@
   :root{
     --deep-green:#2D602E; --vibrant-green:#33862B; --light-green:#82CC2E;
     --blue:#0075E4; --purple:#7A59FC; --orange:#FF5B00; --yellow:#FFC41D;
-    --gray:#6F6F6F; --line:#E4E2D8; --ink:#1c1c1c;
+    --gray:#6F6F6F;
+    --light-green-text:#9AD94A; /* lighter tint of Light Green for text on the darker overview cards (3:1+ large text, ~5:1 here) */
+    --species:#FFFFFF; /* white: max contrast on the dark overview cards */
+    --pressure:#C8C8C8; /* light grey: reaches 3:1 against the bar track; no NCC secondary colour does */
+    --line:#E4E2D8; --ink:#1c1c1c;
     --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
     --sans:"Source Sans 3",system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
   }
   body{margin:0;background:#f0eee9;font-family:var(--sans);}
   .pg{width:1056px;height:816px;margin:24px auto;position:relative;background:#fff;color:var(--ink);box-sizing:border-box;overflow:hidden;}
   .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;}
-  .tile-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;}
+  .tile-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
   .val-serif{font-family:var(--serif);font-weight:600;line-height:1;}
   .terr-wrap{display:flex;gap:14px;}
   .terr-wrap>div{flex:1;min-width:0;}
@@ -60,7 +64,7 @@ const REPORT_DATA = {
   generatedDate: "September 11, 2026",
   overview: { protectedPct: 1.6, wtwPct: 23.8 },
   species: { total: 512, needProtection: 461, atRisk: 32, atRiskNeedProtection: 25 },
-  intactness: { intactPct: 67.4, modifiedPct: 32.6, protectedIntactPct: 1.2, protectedModifiedPct: 0.4 },
+  intactness: { intactPct: 67.4, modifiedPct: 32.6, protectedIntactPct: 1.2, protectedModifiedPct: 0.4, unprotectedIntactPct: 66.2, unprotectedModifiedPct: 32.2 },
   pressures: [
     { name: "Energy and mining", pct: 16.8 },
     { name: "Forestry", pct: 13.7 },
@@ -170,16 +174,16 @@ const fx  = (n,d=1) => Number(n).toFixed(d);
 const pct1n = n => (n > 0 && n < 1) ? "<1" : fx(n); // no % sign: used under the "Land %" / "Terr %" column headings
 const fxCover = n => fx(n, n < 0.5 ? 2 : 1); // extra precision below 0.5% so a tiny but real cover % doesn't display as "0.0%"
 
-function tile(label, value){
-  return `<div style="flex:1;background:rgba(255,255,255,.09);border-radius:8px;padding:14px 16px;">
+function tile(label, value, color){
+  return `<div style="flex:1;background:rgba(0,0,0,.12);border-radius:8px;padding:14px 16px;">
     <div class="tile-lbl" style="color:#cfe3c2;">${esc(label)}</div>
-    <div class="val-serif" style="font-size:30px;margin-top:4px;">${value}</div>
+    <div class="val-serif" style="font-size:30px;margin-top:4px;color:${color};">${value}</div>
   </div>`;
 }
 
 function speciesCard(title, color, aVal, aLbl, bVal, bLbl){
-  return `<div style="flex:1;background:rgba(255,255,255,.09);border-radius:9px;padding:14px 16px;">
-    <div style="font-family:var(--serif);font-size:13px;font-weight:700;color:${color};margin-bottom:10px;">${esc(title)}</div>
+  return `<div style="flex:1;background:rgba(0,0,0,.12);border-radius:9px;padding:14px 16px;">
+    <div class="tile-lbl" style="color:${color};margin-bottom:10px;">${esc(title)}</div>
     <div style="display:flex;gap:16px;">
       <div><div class="val-serif" style="font-size:24px;color:${color};">${nf(aVal)}</div><div style="font-size:9.5px;color:#cfe3c2;margin-top:4px;">${esc(aLbl)}</div></div>
       <div><div class="val-serif" style="font-size:24px;color:${color};">${nf(bVal)}</div><div style="font-size:9.5px;color:#cfe3c2;margin-top:4px;">${esc(bLbl)}</div></div>
@@ -193,10 +197,10 @@ function speciesCard(title, color, aVal, aLbl, bVal, bLbl){
 // original mockup, just computed from the 4 raw values instead of hardcoded.
 function donutSvg(I){
   const segs = [
-    { pct: I.protectedIntactPct,                      color: "#82CC2E" },
-    { pct: I.intactPct - I.protectedIntactPct,         color: "#CBEB9F" },
-    { pct: I.modifiedPct - I.protectedModifiedPct,      color: "#A6A6A6" },
-    { pct: I.protectedModifiedPct,                      color: "#787878" }
+    { pct: I.protectedIntactPct,       color: "#82CC2E" },
+    { pct: I.unprotectedIntactPct,     color: "#CBEB9F" },
+    { pct: I.unprotectedModifiedPct,   color: "#A6A6A6" },
+    { pct: I.protectedModifiedPct,     color: "#787878" }
   ];
   let cum = 0;
   const circles = segs.map(s => {
@@ -241,8 +245,8 @@ function intactnessHeadlines(I, unprotIntact, unprotModified){
 }
 
 function intactnessBlock(I){
-  const unprotIntact = I.intactPct - I.protectedIntactPct;
-  const unprotModified = I.modifiedPct - I.protectedModifiedPct;
+  const unprotIntact = I.unprotectedIntactPct;
+  const unprotModified = I.unprotectedModifiedPct;
   const { intactHeadline, unprotectedHeadline } = intactnessHeadlines(I, unprotIntact, unprotModified);
   return `<div style="border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:8px 18px;display:flex;align-items:center;gap:18px;">
     ${donutSvg(I)}
@@ -268,7 +272,7 @@ function pressuresBlock(list){
   const rows = list.map(p => {
     const w = Math.max(2, Math.round(p.pct / max * 100));
     return `<div style="display:grid;grid-template-columns:1fr 42px;align-items:center;gap:10px;">
-      <div><div style="font-size:11px;color:#eaf3e2;margin-bottom:3px;">${esc(p.name)}</div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);"><div style="height:100%;border-radius:3px;background:var(--light-green);width:${w}%;"></div></div></div>
+      <div><div style="font-size:11px;color:#eaf3e2;margin-bottom:3px;">${esc(p.name)}</div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);"><div style="height:100%;border-radius:3px;background:var(--pressure);width:${w}%;"></div></div></div>
       <div style="font-size:11px;text-align:right;color:#fff;font-weight:600;">${fx(p.pct)}%</div>
     </div>`;
   }).join('');
@@ -357,12 +361,12 @@ function renderPage1(D){
   const left = `<div style="display:flex;flex-direction:column;gap:10px;">
     <div style="font-size:12px;font-weight:700;letter-spacing:.04em;color:#cfe3c2;">${esc(LABELS.overviewTitle)}</div>
     <div style="display:flex;gap:14px;">
-      ${tile(LABELS.tileAreaProtected, fx(D.overview.protectedPct) + "%")}
-      ${tile(LABELS.tileWtw, fx(D.overview.wtwPct) + "%")}
+      ${tile(LABELS.tileAreaProtected, fx(D.overview.protectedPct) + "%", "var(--light-green-text)")}
+      ${tile(LABELS.tileWtw, fx(D.overview.wtwPct) + "%", "var(--yellow)")}
     </div>
     <div style="display:flex;gap:14px;">
-      ${speciesCard(LABELS.speciesAllTitle, "#fff", D.species.total, LABELS.speciesTotalLabel, D.species.needProtection, LABELS.speciesNeedProtectionLabel)}
-      ${speciesCard(LABELS.speciesAtRiskTitle, "var(--yellow)", D.species.atRisk, LABELS.speciesAtRiskLabel, D.species.atRiskNeedProtection, LABELS.speciesNeedProtectionLabel)}
+      ${speciesCard(LABELS.speciesAllTitle, "var(--species)", D.species.total, LABELS.speciesTotalLabel, D.species.needProtection, LABELS.speciesNeedProtectionLabel)}
+      ${speciesCard(LABELS.speciesAtRiskTitle, "var(--species)", D.species.atRisk, LABELS.speciesAtRiskLabel, D.species.atRiskNeedProtection, LABELS.speciesNeedProtectionLabel)}
     </div>
     ${intactnessBlock(D.intactness)}
     ${pressuresBlock(D.pressures)}
