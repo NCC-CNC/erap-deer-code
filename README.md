@@ -35,6 +35,7 @@ Run in this numbered order, before the pipeline:
 11. `gather_indigenous_territories.py` -- downloads the native-land.ca territories dataset and converts it to a local feature class.
 12. `intersect_indigenous_territories.py` -- intersects territories against ecoregions and Priority Landscapes, writing two standalone CSVs (not consumed by the main pipeline).
 13. `repair_wetland_geometry.py` / 14. `repair_peatlands_geometry.py` -- run only if the main pipeline's intersect step errors on invalid topology in `habitat_wetland`/`habitat_peatlands`; repairs the feature class in place.
+15. `build_sharepoint_links.R` -- run after step 10's PDFs are uploaded to SharePoint. Writes `sharepoint_links_ecoregions.csv` / `sharepoint_links_priority_landscapes.csv` (landscape_id + English and French PDF URLs) to the ERAPs_v2 project folder. Run from the repo root.
 
 ### `data_prep/8 prioritizr/`
 
@@ -44,7 +45,8 @@ The WTW opportunity-map solve, run ecozone by ecozone then merged:
 2. `2_aoi_to_1km_grid.R` -- builds the 1km planning-unit grid for each ecozone AOI.
 3. `3_natdata_to_aoi.R` -- clips national input data to each AOI.
 4. `4_prioritizr.R` -- runs the `prioritizr` solve per ecozone and merges results into the national `Canada_wtw_2026`/no-Includes rasters.
-5. `1e_prioritizr_ecoregion_intersects.R` -- intersects the solve rasters against ecoregions.
+
+Per-landscape WTW figures are calculated by the pipeline's own `R/06_wtw.R`.
 
 ## `R/`
 
@@ -57,10 +59,10 @@ The WTW opportunity-map solve, run ecozone by ecozone then merged:
 7. `07_species.R` -- species range/protection-gap metrics (own checkpoint CSVs, not joined into the main table).
 8. `08_actions.R` -- action-recommendation trigger flags, joined against `tables/ERAP Action recommendation reference.xlsx`.
 9. `09_gather_and_write.R` -- joins every step's checkpoint table, converts units, rounds, and writes the final CSV + spatial output.
-10. `10_build_profiles.R` -- renders the per-landscape PDF report cards.
+10. `10_build_profiles.R` -- renders the per-landscape PDF report cards from `erap_template.html`, in English (`lang = "en"`, `profiles_dir/eng`) and French (`lang = "fr"`, `profiles_dir/fr`, file names end in `_FR`). Labels for both languages live in `TEMPLATE_LABELS`/`DATA_LABELS`; French action text comes from the `(FR)` columns of the actions reference xlsx.
 11. `11_gis_export.R` -- Priority-Landscapes-only: exports every input layer clipped to the marine extent of each Priority Landscape, one folder per landscape, as a data package for external users. No-op when the active config has no `[gis_export]` section.
 
-Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vector/raster readers), `fct_intersect_vector_value.py`/`fct_intersect_raster_value.R` (bulk vector/raster intersection against all landscapes at once), `fct_build_species_tab.R` (species stack + metadata join), `fct_calculate_targets.R` (Rodrigues-style conservation targets), `fct_create_1km_grid.R` (AOI-to-grid, used by the prioritizr chain), `fct_gis_export.py` (clip/copy one input layer to one named landscape, used only by `11_gis_export.R`).
+Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vector/raster readers), `fct_intersect_vector_value.py` (arcpy vector intersections, looped one landscape at a time, summing clipped area/length directly with no dissolve), `fct_intersect_raster_value.R` (raster sums per landscape), `fct_build_species_tab.R` (species stack + metadata join), `fct_calculate_targets.R` (Rodrigues-style conservation targets), `fct_create_1km_grid.R` (AOI-to-grid, used by the prioritizr chain), `fct_gis_export.py` (clip/copy one input layer to one named landscape, used only by `11_gis_export.R`).
 
 ## Config files
 
@@ -68,6 +70,8 @@ Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vec
 - `arcgis_config.toml` -- local path to the ArcGIS Pro Python environment.
 
 ## Input data
+
+**All vector inputs (habitat, protected areas, WTW, landscapes) must be pre-dissolved / free of self-overlap.** The pipeline sums clipped features directly rather than dissolving them, so overlapping features would be counted twice (see #47).
 
 `setup.toml` only points at `data_prep/`'s own output, never at original raw/source datasets. Raw source paths are set near the top of each `data_prep/` script that needs one:
 
