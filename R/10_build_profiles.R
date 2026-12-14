@@ -29,9 +29,7 @@
 # a `lang` ("en" or "fr") that picks the right TEMPLATE_LABELS entry (the
 # template's own UI chrome -- see erap_template.html's LABELS object, same
 # keys) and DATA_LABELS entry (pressure/habitat display names, month names
-# for generated_date). Only "en" is filled in until the translation team
-# returns the French strings -- add an "fr" entry to each list below (same
-# keys) to turn that build on; no other code changes needed.
+# for generated_date). Both lists must keep the same keys in "en" and "fr".
 PRESSURE_COLS       <- c("energy_pcnt", "forestry_pcnt", "transport_low_pcnt", "transport_high_pcnt", "agriculture_pcnt", "builtup_pcnt")
 HABITAT_AREA_TYPES   <- c("forest", "grassland", "wetland", "peatlands", "lakes")
 HABITAT_LINEAR_TYPES <- c("rivers", "coastline")
@@ -59,8 +57,30 @@ DATA_LABELS <- list(
     ),
     months = c("January", "February", "March", "April", "May", "June",
                "July", "August", "September", "October", "November", "December")
+  ),
+  fr = list(
+    pressures = c(
+      energy_pcnt         = "Production d'énergie et secteur minier",
+      forestry_pcnt       = "Exploitation forestière",
+      transport_low_pcnt  = "Transport — faible intensité",
+      transport_high_pcnt = "Transport — haute intensité",
+      agriculture_pcnt    = "Agriculture",
+      builtup_pcnt        = "Milieux urbains et bâtis"
+    ),
+    habitat_area = c(
+      forest    = "Forêts",
+      grassland = "Prairies",
+      wetland   = "Milieux humides",
+      peatlands = "Tourbières",
+      lakes     = "Lacs"
+    ),
+    habitat_linear = c(
+      rivers    = "Rivières",
+      coastline = "Côtes"
+    ),
+    months = c("janvier", "février", "mars", "avril", "mai", "juin",
+               "juillet", "août", "septembre", "octobre", "novembre", "décembre")
   )
-  # fr = list(...)  -- add once translations arrive, same keys as en above.
 )
 
 # TEMPLATE_LABELS' "en" entry must always mirror erap_template.html's own
@@ -121,9 +141,75 @@ TEMPLATE_LABELS <- list(
     territoriesEmpty = "No Indigenous territories are recorded for this landscape in native-land.ca's dataset.",
     terrColTerritory = "Territory",
     terrColLandPct = "Land %",
-    terrColTerrPct = "Terr %"
+    terrColTerrPct = "Terr %",
+    pctSuffix = "%",
+    decimalSep = "."
+  ),
+  # French from the translation team's workbook ("ERAP report card translation
+  # workbook_BIL.xlsx"). French typography: non-breaking space ( ) before
+  # ":" and "%", decimal comma -- pctSuffix/decimalSep apply the same rule to
+  # numbers the template formats itself.
+  fr = list(
+    locale = "fr-CA",
+    eyebrow = "Évaluation de la résilience à l'échelle du paysage",
+    areaLabel = "Superficie",
+    areaUnit = "ha",
+    ecozoneLabel = "Ecozone(s)",
+    logoAlt = "Conservation de la nature Canada",
+    footerOrg = "Conservation de la nature Canada",
+    footerGenerated = "Évaluation générée",
+    pageLabel1 = "Page 1/2",
+    pageLabel2 = "Page 2/2",
+    overviewTitle = "Aperçu",
+    tileAreaProtected = "Superficie protégée",
+    tileWtw = "Priorité Où travailler",
+    speciesAllTitle = "Toutes les espèces",
+    speciesTotalLabel = "espèces au total",
+    speciesNeedProtectionLabel = "doivent être mieux protégées",
+    speciesAtRiskTitle = "Espèces en péril",
+    speciesAtRiskLabel = "en péril",
+    intactnessTitle = "Intégrité du paysage",
+    donutAriaTemplate = "Intégrité du paysage : {intactPct} % de superficie intacte, dont {protIntactPct} % protégée; {modifiedPct} % de superficie modifiée, dont {protModifiedPct} % protégée.",
+    donutIntactLabel = "INTACT",
+    colProtected = "Protégé",
+    colUnprotected = "Non protégé",
+    colTotal = "Total",
+    rowIntact = "Intact",
+    rowModified = "Modifié",
+    intactHeadlineTemplate = "{pct} % du paysage est intact",
+    unprotectedNone = "Aucune zone non protégée restante dans ce paysage.",
+    unprotectedAllIntact = "Les zones non protégées sont toutes intactes.",
+    unprotectedAllModified = "Les zones non protégées sont toutes modifiées.",
+    unprotectedMostlyIntact = "Les zones non protégées sont principalement intactes.",
+    unprotectedMostlyModified = "Les zones non protégées sont principalement modifiées.",
+    unprotectedMix = "Les zones non protégées comprennent des parties intactes et modifiées.",
+    pressuresTitle = "Pressions — % du paysage*",
+    pressuresFootnote = "Les pressions peuvent se chevaucher - le total peut donc différer du % de zones modifiées.",
+    # DRAFT -- the six hab* strings marked below are not from the translation
+    # team yet (habitat section was redesigned after the workbook went out);
+    # pending their review, along with the new term "Habitats surfaciques".
+    habitatAreaTitle = "Habitats surfaciques — protection et objectifs",  # DRAFT
+    habitatAreaFootnote = "Les petites barres blanches indiquent le % du paysage couvert. Les habitats peuvent se chevaucher - le total peut donc dépasser 100 %. Les grandes barres indiquent le % de l’habitat protégé par rapport à un objectif de 30 % et à un objectif Priorité Où travailler pour une protection adéquate des espèces.",  # DRAFT
+    habitatLinearTitle = "Habitats linéaires — protection et objectifs",  # DRAFT
+    habOfLandscape = "du paysage",
+    habProtectedLabel = "Protégé :",  # DRAFT
+    hab30GoalLabel = "Objectif 30 %",  # DRAFT
+    habWtwGoalLabel = "Objectif Où travailler :",  # DRAFT
+    habLinearInLandscape = "au sein du paysage",
+    habLinearKmUnit = "km",
+    actionsTitle = "Recommandations d'actions",
+    actionsEmpty = "Aucune action recommandée dans ce paysage pour l'instant",
+    territoriesTitle = "Territoires autochtones",
+    territoriesIntroTemplate = "La liste indique le % du paysage qu’occupe le territoire et le % de sa superficie totale compris dans le paysage. Données cartographiques de {link} à usage éducatif et non commercial.",
+    territoriesLinkText = "Native Land Digital",
+    territoriesExampleTemplate = "La liste se lit comme suit : le territoire {name} occupe {pctLandscape} % du paysage, soit {pctTerritory} % de la superficie totale du territoire",
+    territoriesEmpty = "Les données de native-land.ca ne répertorient aucun territoire autochtone dans ce paysage.",
+    terrColTerritory = "Territoire",
+    terrColLandPct = "% pays.",
+    terrColTerrPct = "% terr.",
+    pctSuffix = " %",
+    decimalSep = ","
   )
-  # fr = list(...)  -- add once translations arrive, same keys as en above.
 )
 
 # ECOREGION_NAME_FR is a true translation of this landscape's own name only
@@ -282,6 +368,20 @@ render_profile_pdf <- function(report_data, labels, output_path, template_path) 
   )
 }
 
+# PDF file name for a landscape_id. Also used by data_prep's SharePoint link
+# script, so links always match the uploaded file names. Vectorised.
+profile_file_name <- function(landscape_id, lang = "en") {
+  # Transliterate accents (e.g. french names) so each becomes its closest
+  # ascii letter rather than an underscore.
+  safe_name <- iconv(landscape_id, from = "UTF-8", to = "ASCII//TRANSLIT")
+  # " - " (e.g. "BC - Northwest") becomes one underscore; a bare compound
+  # hyphen (e.g. "Algonquin-Lake Nipissing") is kept.
+  safe_name <- gsub("\\s+-\\s+", "_", safe_name)
+  safe_name <- gsub("[^A-Za-z0-9_-]+", "_", safe_name)
+  # _FR suffix so English and French PDFs can share one folder (e.g. SharePoint).
+  paste0(safe_name, if (lang == "fr") "_FR" else "", ".pdf")
+}
+
 # lang selects both label sets above and the output subfolder
 # (profiles_dir/eng or profiles_dir/fr) and logo (cfg$report$logo_path vs
 # logo_path_fr), so an "en" and an "fr" build never collide or mix text.
@@ -293,10 +393,8 @@ build_profiles <- function(cfg, final_tab, species_tab, actions_tab, lang = "en"
   profiles_dir  <- file.path(cfg$report$profiles_dir, if (lang == "fr") "fr" else "eng")
   if (!dir.exists(profiles_dir)) dir.create(profiles_dir, recursive = TRUE)
 
-  # Falls back to the English reference columns when the French ones don't
-  # exist yet in the actions xlsx (translation pending) -- picks them up
-  # automatically once Marc adds "Map viewer name (FR)"/"Description (FR)",
-  # no code change needed then.
+  # French action text comes from the reference xlsx's "Map viewer name (FR)"/
+  # "Description (FR)" columns; falls back to English if those are missing.
   actions_ref_raw <- readxl::read_excel(cfg$actions$actions_reference_path)
   title_col <- if (lang == "fr" && "Map viewer name (FR)" %in% names(actions_ref_raw)) "Map viewer name (FR)" else "Map viewer name"
   desc_col  <- if (lang == "fr" && "Description (FR)"    %in% names(actions_ref_raw)) "Description (FR)"    else "Description"
@@ -315,18 +413,7 @@ build_profiles <- function(cfg, final_tab, species_tab, actions_tab, lang = "en"
     row <- final_tab[i, ]
     print(paste0("  ", i, "/", nrow(final_tab), ": ", row$landscape_id))
     report_data <- build_report_data(row, species_tab, actions_tab, territories_tab, logo_path, generated_date, lang, cfg$landscape$name_col)
-    # Transliterate accented characters (e.g. french landscape names) to their
-    # closest ascii equivalent before stripping -- otherwise every accent
-    # becomes a bare underscore instead of the letter it replaces.
-    safe_name   <- iconv(row$landscape_id, from = "UTF-8", to = "ASCII//TRANSLIT")
-    # A " - " separator (e.g. Priority Landscapes' "BC - Northwest" region
-    # prefix) collapses to one underscore instead of "_-_" -- a bare
-    # compound-word hyphen with no surrounding space (e.g. ecoregions'
-    # "Algonquin-Lake Nipissing") is untouched, since \\s+ requires space on
-    # both sides.
-    safe_name   <- gsub("\\s+-\\s+", "_", safe_name)
-    safe_name   <- gsub("[^A-Za-z0-9_-]+", "_", safe_name)
-    output_path <- file.path(profiles_dir, paste0(safe_name, ".pdf"))
+    output_path <- file.path(profiles_dir, profile_file_name(row$landscape_id, lang))
     render_profile_pdf(report_data, labels, output_path, template_path)
   }
 }
