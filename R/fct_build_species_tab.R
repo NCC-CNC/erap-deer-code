@@ -43,7 +43,11 @@ extract_species_km2_bulk <- function(r_stack, boundary_sf, id_col, chunk_size = 
     vals[[id_col]] <- boundary_sf[[id_col]]
     tidyr::pivot_longer(vals, cols = -dplyr::all_of(id_col), names_to = "File", values_to = "km2")
   })
-  df <- dplyr::bind_rows(chunks)
+  # boundary_sf can hold several rows per id (a very large dissolved
+  # landscape is split across rows, #47), so sum per id and species.
+  df <- dplyr::bind_rows(chunks) |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(id_col)), File) |>
+    dplyr::summarise(km2 = sum(km2), .groups = "drop")
 
   # NCC_SAR_AOH stores ha per 1km cell, not km2 -- same /100 correction
   # data_prep/"7 recalc_species_protected_km2.R" applies, confirmed against

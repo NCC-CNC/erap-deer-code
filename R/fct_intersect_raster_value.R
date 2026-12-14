@@ -27,7 +27,10 @@ intersect_raster_values <- function(rast_path, boundary_sf, id_col) {
     fun = "sum",
     coverage_area = TRUE
   )
-  setNames(round(vals / 10000, 4), boundary_sf[[id_col]])
+  # boundary_sf can hold several rows per id (a very large dissolved
+  # landscape is split across rows, #47), so sum per id.
+  sums <- tapply(vals, boundary_sf[[id_col]], sum)
+  setNames(round(as.numeric(sums) / 10000, 4), names(sums))
 }
 
 # Looks up each id in `ids` from a named-vector-like result keyed by

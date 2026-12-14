@@ -42,7 +42,7 @@ habitat <- function(cfg, landscapes) {
   # Protected-area / WTW geometry within each landscape, built once and
   # reused for forest's raster extraction below (grassland/wetland/lakes/
   # peatlands don't need this -- they're pure vector-vector, handled by
-  # intersect_vector_values()'s own chained-boundary intersect directly).
+  # intersect_vector_values_with_overlaps() directly).
   print("  protected/WTW geometry (for forest overlap)...")
   protected_in_landscape_path <- intersect_vector_geoms(landscape_path, protected_path, name_col)
   protected_in_landscape_sf   <- read_feature(protected_in_landscape_path)
@@ -94,10 +94,11 @@ habitat <- function(cfg, landscapes) {
   for (hab in c("grassland", "wetland", "lakes", "peatlands")) {
     print(paste0("  ", hab, " (vector)..."))
     hab_path <- cfg$habitat_vector[[paste0("habitat_", hab)]]
-    total_ha     <- intersect_vector_values(hab_path, landscape_path, name_col)
-    protected_ha <- intersect_vector_values(hab_path, list(landscape_path, protected_path), name_col)
-    wtw_ha       <- intersect_vector_values(hab_path, list(landscape_path, wtw_path), name_col)
-    out <- add_nonlinear(out, hab, total_ha, protected_ha, wtw_ha)
+    hab_results <- intersect_vector_values_with_overlaps(
+      hab_path, landscape_path, name_col,
+      list(protected = protected_path, wtw = wtw_path)
+    )
+    out <- add_nonlinear(out, hab, hab_results$total, hab_results$protected, hab_results$wtw)
   }
 
   # Linear habitats -- rivers (terrestrial), coastline (marine) ------------
@@ -115,17 +116,19 @@ habitat <- function(cfg, landscapes) {
 
   print("  rivers (vector, terrestrial)...")
   rivers_path <- cfg$habitat_vector$habitat_rivers
-  rivers_total_km     <- intersect_vector_values(rivers_path, landscape_path, name_col)
-  rivers_protected_km <- intersect_vector_values(rivers_path, list(landscape_path, protected_path), name_col)
-  rivers_wtw_km       <- intersect_vector_values(rivers_path, list(landscape_path, wtw_path), name_col)
-  out <- add_linear(out, "rivers", rivers_total_km, rivers_protected_km, rivers_wtw_km)
+  rivers_results <- intersect_vector_values_with_overlaps(
+    rivers_path, landscape_path, name_col,
+    list(protected = protected_path, wtw = wtw_path)
+  )
+  out <- add_linear(out, "rivers", rivers_results$total, rivers_results$protected, rivers_results$wtw)
 
   print("  coastline (vector, marine)...")
   coastline_path <- cfg$habitat_vector$habitat_coastline
-  coastline_total_km     <- intersect_vector_values(coastline_path, landscape_path_marine, name_col)
-  coastline_protected_km <- intersect_vector_values(coastline_path, list(landscape_path_marine, protected_path), name_col)
-  coastline_wtw_km       <- intersect_vector_values(coastline_path, list(landscape_path_marine, wtw_path), name_col)
-  out <- add_linear(out, "coastline", coastline_total_km, coastline_protected_km, coastline_wtw_km)
+  coastline_results <- intersect_vector_values_with_overlaps(
+    coastline_path, landscape_path_marine, name_col,
+    list(protected = protected_path, wtw = wtw_path)
+  )
+  out <- add_linear(out, "coastline", coastline_results$total, coastline_results$protected, coastline_results$wtw)
 
   out
 }
