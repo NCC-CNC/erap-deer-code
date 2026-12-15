@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2 release - 2026-11-20
+## v0.2 release - 2026-12-15
 
 ### Structural code changes
 
@@ -20,12 +20,27 @@
   `fct_read_raster.R` (verbatim); `build_species_stack()` (verbatim),
   `load_species_meta()`/`summarise_species_tab()` (adapted).
   `fct_intersect_vector_value.py`'s `intersect_vector_value()` rewritten as
-  a bulk-pass function (`intersect_vector_values()`), plus a new
-  `intersect_vector_geoms()` for callers needing the clipped geometry
-  itself. A parallel bulk raster helper, `intersect_raster_values()`
-  (`R/fct_intersect_raster_value.R`), does the same for rasters. Porting
-  these back into `conservation-profiles` is tracked in
-  `CONSERVATION_PROFILES_CHANGES.md`.
+  `intersect_vector_values()`, returning `{landscape_id: value}` for every
+  landscape. It loops one landscape at a time so `intersect_with_fallback()`'s
+  0-row check (#24) runs per landscape, and sums clipped area/length
+  directly with no dissolve (`sum_measure()`, `erap-deer-code#47`) --
+  **all vector inputs must be pre-dissolved / free of self-overlap.**
+  `intersect_vector_values_with_overlaps()` returns a habitat's
+  total/protected/WTW figures from one clip per landscape (used by
+  `04_habitat.R`). A new `intersect_vector_geoms()` serves callers needing
+  the clipped geometry itself; a parallel raster helper,
+  `intersect_raster_values()` (`R/fct_intersect_raster_value.R`), sums
+  raster values per landscape. Porting these back into
+  `conservation-profiles` is tracked in `CONSERVATION_PROFILES_CHANGES.md`.
+- **`erap-deer-code#43`**: new pipeline step `R/11_gis_export.R` (+
+  `R/fct_gis_export.py`) -- Priority-Landscapes-only data package: every
+  input layer clipped to each landscape's marine extent, one folder per
+  landscape. Controlled by `setup_priority_landscapes.toml`'s
+  `[gis_export]` section; no-op for ecoregions. Raster clips use arcpy
+  (terra returned all 1's).
+- New `data_prep/15 build_sharepoint_links.R` -- writes
+  `sharepoint_links_ecoregions.csv` / `sharepoint_links_priority_landscapes.csv`
+  (landscape_id + English/French SharePoint PDF URLs) to `ERAPs_v2`.
 - Species raster prep (`5a`) referenced via `setup.toml` as a pre-generated
   input. The prioritizr optimization chain lives in-repo under
   `data_prep/8 prioritizr/`, feeding `ERAPs_v2` for `setup.toml` to
@@ -82,6 +97,14 @@
   all sharing one denominator, `intact_km2 + modified_km2`. New raw-area
   columns `intact_km2`, `modified_km2`, `protected_intact_km2`,
   `protected_modified_km2` also land in the output table.
+  `unprotected_intact_pcnt`/`unprotected_modified_pcnt` are kept, now on
+  the same full-landscape denominator (`intact_pcnt - protected_intact_pcnt`,
+  `modified_pcnt - protected_modified_pcnt`; `erap-deer-code#41`).
+- Vector habitat area/length is summed from the clipped features without
+  dissolving (`erap-deer-code#47`) -- Dissolve split very large results
+  across rows, undercounting the largest landscapes (e.g. QC-Nord rivers,
+  peatlands, lakes; BC-Northwest rivers). Values verified against manual
+  calculations.
 - Collapsed the `ecoregion` vs. `ecoregion_inland` duplication to a single
   reference landscape polygon (the land-clipped one) -- dropped the
   full-extent-only columns: `ecoregion_km2`, `protected_km2` (full),
@@ -142,3 +165,21 @@
   (ha/km/%) to 2 decimal places.
 - Output attributes are now joined to the terrestrial version of the 
 ecoregions and Priority Landscapes.
+
+### New: report cards
+
+- New two-page PDF report card per landscape (`R/10_build_profiles.R`,
+  `erap_template.html`, rendered with `pagedown::chrome_print`), in
+  English and French. French uses its own labels
+  (`TEMPLATE_LABELS$fr`/`DATA_LABELS`), French logo, decimal comma, and a
+  non-breaking space before `%` and `:`; French action text comes from the
+  `Map viewer name (FR)`/`Description (FR)` columns in
+  `tables/ERAP Action recommendation reference.xlsx`. French PDFs end in
+  `_FR` (`profile_file_name()`) so both languages can share one SharePoint
+  folder. Six habitat-card labels are drafts pending translator review.
+- Habitat protection and WTW overlap shown as bar charts against the 30%
+  and WTW goals (`erap-deer-code#45`).
+- Habitat cover below 0.5% shown to 2 decimal places so small real values
+  don't display as 0%.
+- Long landscape names shrink to fit the header; habitat bar labels are
+  sized from measured text width.
