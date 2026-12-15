@@ -34,7 +34,7 @@ Run in this numbered order, before the pipeline:
 10. `gather_habitat_data.py` -- reprojects the habitat source datasets into one local `habitat/` folder (vector layers into `habitat.gdb`, the forest raster as a standalone GeoTIFF).
 11. `gather_indigenous_territories.py` -- downloads the native-land.ca territories dataset and converts it to a local feature class.
 12. `intersect_indigenous_territories.py` -- intersects territories against ecoregions and Priority Landscapes, writing two standalone CSVs (not consumed by the main pipeline).
-13. `repair_wetland_geometry.py` / 14. `repair_peatlands_geometry.py` -- run only if the main pipeline's intersect step errors on invalid topology in `habitat_wetland`/`habitat_peatlands`; repairs the feature class in place.
+13. `repair_wetland_geometry.py` / `repair_peatlands_geometry.py` -- run only if the main pipeline's intersect step errors on invalid topology in `habitat_wetland`/`habitat_peatlands`; repairs the feature class in place.
 15. `build_sharepoint_links.R` -- run after step 10's PDFs are uploaded to SharePoint. Writes `sharepoint_links_ecoregions.csv` / `sharepoint_links_priority_landscapes.csv` (landscape_id + English and French PDF URLs) to the ERAPs_v2 project folder. Run from the repo root.
 
 ### `data_prep/8 prioritizr/`
