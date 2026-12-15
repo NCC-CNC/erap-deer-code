@@ -28,7 +28,7 @@ Run in this numbered order, before the pipeline:
 4. `prep_cpcad_ncc_2025_terrestrial.py` -- clips the terrestrial land base and the CPCAD+NCC dissolve together, for the species protected-area recalculation below.
 5. `extract_species_tiffs_from_sparse_matrices.R` -- converts the national sparse species matrices into per-species tifs.
 6. `filter_species_metadata.R` -- builds a project-specific copy of the species metadata workbook, matching the tifs from step 5.
-7. `recalc_species_protected_km2.R` -- recomputes species protected-range area from CPCAD, writing new columns into step 6's workbook.
+7. `recalc_species_protected_km2.R` -- recomputes species protected-range area from CPCAD, writing new columns into step 6's workbook. Specifically, recomputes total range and national goals limited to terrestrial land base.
 8. *(prioritizr solve chain -- `8 prioritizr/`, its own numbering, run separately -- see below)*
 9. `prep_wtw_erase_protected.py` -- vectorizes the WTW no-Includes solution and erases the CPCAD+NCC layer from it, producing `Canada_wtw_2026`.
 10. `gather_habitat_data.py` -- reprojects the habitat source datasets into one local `habitat/` folder (vector layers into `habitat.gdb`, the forest raster as a standalone GeoTIFF).
