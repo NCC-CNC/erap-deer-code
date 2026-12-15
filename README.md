@@ -1,6 +1,6 @@
 # erap-deer-code
 
-Builds the national ERAP (Ecoregion Rapid Assessment Profile) table: habitat cover/protection/WTW-overlap, pressures, protected/intactness, species range/protection-gap metrics, and action recommendations -- one row per ecoregion, and one row per Priority Landscape, via two separate pipeline runs over the same code.
+Builds the national ERAP (Ecoregion Resiliency Assessment Package) table: habitat cover/protection/WTW-overlap, pressures, protected/intactness, species range/protection-gap metrics, and action recommendations -- one row per ecoregion, and one row per Priority Landscape, via two separate pipeline runs over the same code.
 
 ## Requirements
 
