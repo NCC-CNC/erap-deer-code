@@ -43,6 +43,9 @@ intersect_raster_values <- function(rast_path, boundary_sf, id_col) {
 # instead of repeated at each call site.
 lookup_or_zero <- function(values, ids) {
   values <- unlist(values)
+  # An empty dict (no overlap with any landscape) unlists to NULL, which
+  # would otherwise return numeric(0) instead of 0s. See #48.
+  if (is.null(values)) return(rep(0, length(ids)))
   out <- unname(values[ids])
   out[is.na(out)] <- 0
   out

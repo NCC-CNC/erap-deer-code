@@ -32,6 +32,8 @@
   `intersect_raster_values()` (`R/fct_intersect_raster_value.R`), sums
   raster values per landscape. Porting these back into
   `conservation-profiles` is tracked in `CONSERVATION_PROFILES_CHANGES.md`.
+  `lookup_or_zero()` returns 0 for every landscape when an intersect
+  result is entirely empty (`erap-deer-code#48`).
 - **`erap-deer-code#43`**: new pipeline step `R/11_gis_export.R` (+
   `R/fct_gis_export.py`) -- Priority-Landscapes-only data package: every
   input layer clipped to each landscape's marine extent, one folder per
