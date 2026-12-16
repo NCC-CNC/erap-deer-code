@@ -62,6 +62,9 @@ rsconnect/
 # Python bytecode cache (data_prep/*.py, R/fct_intersect_vector_value.py via reticulate)
 __pycache__/
 
+# Internal SharePoint URL for data_prep/"15 build_sharepoint_links.R"
+/sharepoint_config.toml
+
 # Working notes on changes to manually port into conservation-profiles --
 # not documentation of this repo, cleared out once applied there
 /CONSERVATION_PROFILES_CHANGES.md

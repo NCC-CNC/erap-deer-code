@@ -68,6 +68,7 @@ Helpers (`fct_*`): `fct_read_feature.R`/`fct_read_raster.R` (format-agnostic vec
 
 - `setup_ecoregions.toml` / `setup_priority_landscapes.toml` -- all pipeline paths and parameters, one per landscape set. Only `setup_priority_landscapes.toml` has a `[gis_export]` section, controlling `11_gis_export.R`.
 - `arcgis_config.toml` -- local path to the ArcGIS Pro Python environment.
+- `sharepoint_config.toml` -- gitignored; SharePoint site URL (`sp_base = "..."`) used by `data_prep/15 build_sharepoint_links.R`. Create it locally before running that script.
 
 ## Input data
 

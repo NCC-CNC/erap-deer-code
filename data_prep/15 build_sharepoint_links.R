@@ -12,7 +12,10 @@
 source("R/10_build_profiles.R")
 
 out_dir  <- "C:/Users/marc.edwards/Documents/PROJECTS/ERAPs_v2"
-sp_base  <- #<LINK TO SHAREPOINT ROOT FOLDER>
+# Gitignored; create it with one line: sp_base = "https://<site>/<folder>"
+sp_config <- "sharepoint_config.toml"
+if (!file.exists(sp_config)) stop(sp_config, " not found in the repo root -- see comment above")
+sp_base  <- RcppTOML::parseTOML(sp_config)$sp_base
 
 # config -> SharePoint library holding both the English and _FR PDFs
 sets <- list(
