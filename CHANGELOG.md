@@ -133,10 +133,13 @@
   cover-type pattern as forest/grassland/wetland/lakes
   (`peatlands_km2`/`pcnt_landscape_peatlands_cover`, its own
   `pcnt_peatlands_protected`/`pcnt_peatlands_wtw`).
-- Species: `Canada_Protected_km2` (and the `Canada_Protection_Gap_km2` it
-  drives) now prefers `Protected_Km2_vector`/CPCAD-vector-recalculated
-  protected area over the original 1km-grid-based `Protected_Km2`, per row,
-  where available (`data_prep/"7 recalc_species_protected_km2.R"`).
+- Species: Canada-wide range, protected area, % protected and goal
+  (`Canada_Total_km2`/`Canada_Protected_km2`/`Canada_Pct_Protected`/
+  `Canada_Pct_Goal`, and the `Canada_Protection_Gap_km2` they drive) come
+  from the `_terrestrial` metadata columns -- range clipped to the
+  terrestrial land base, protected area recalculated from vector CPCAD+NCC
+  2025 (`data_prep/"7 recalc_species_protected_km2.R"`) -- replacing the
+  original 1km-grid-based `Total_Km2`/`Protected_Km2`/`Goal`.
 - Dropped `protection_goal` and `wtw_eco_pcnt` from scope.
 - Action-recommendation columns (`ABC1-5`, `STEW1`, `REST1-2`, `PARTNER1`,
   `ABC_count`, `Restoration_count`) are in the main attributes table via

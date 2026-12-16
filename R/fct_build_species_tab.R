@@ -1,10 +1,7 @@
 # Adapted from conservation-profiles' R/04_build_species_tab.R --
 # build_species_stack() is copied verbatim; load_species_meta() is adapted
-# to prefer Protected_Km2_vector (data_prep/"7 recalc_species_protected_km2.R"'s
-# CPCAD-vector recalculation) over the original grid-based Protected_Km2
-# per row, per the plan's "Protected_Km2_vector" addendum and this repo's
-# CONSERVATION_PROFILES_CHANGES.md item 9 -- tracked there for porting the
-# same fix into conservation-profiles' own copy. extract_species_km2_bulk()
+# to read the _terrestrial metadata columns (see its own comment below and
+# CONSERVATION_PROFILES_CHANGES.md item 9). extract_species_km2_bulk()
 # is new: conservation-profiles' extract_species_km2() assumes boundary_sf
 # is a single dissolved feature (it always unions its one custom landscape
 # first) and doesn't carry a landscape identifier through the pivot, so it
