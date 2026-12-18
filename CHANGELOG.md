@@ -34,6 +34,10 @@
   `conservation-profiles` is tracked in `CONSERVATION_PROFILES_CHANGES.md`.
   `lookup_or_zero()` returns 0 for every landscape when an intersect
   result is entirely empty (`erap-deer-code#48`).
+- `read_feature()` re-reads gdb layers that contain true curves with GDAL
+  converting them to straight segments (MULTIPOLYGON/MULTILINESTRING), so
+  `exact_extract()` doesn't fail with "Unsupported geometry type". Matches
+  the conservation-profiles copy. No current input has curves.
 - **`erap-deer-code#43`**: new pipeline step `R/11_gis_export.R` (+
   `R/fct_gis_export.py`) -- Priority-Landscapes-only data package: every
   input layer clipped to each landscape's marine extent, one folder per
