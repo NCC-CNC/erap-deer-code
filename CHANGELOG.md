@@ -184,6 +184,8 @@ ecoregions and Priority Landscapes.
   folder. Six habitat-card labels are drafts pending translator review.
 - Habitat protection and WTW overlap shown as bar charts against the 30%
   and WTW goals (`erap-deer-code#45`).
+- Pressure bars use a fixed 0–100% scale so they compare across landscapes;
+  a pressure that displays as 0.0% shows no bar.
 - Habitat cover below 0.5% shown to 2 decimal places so small real values
   don't display as 0%.
 - Long landscape names shrink to fit the header; habitat bar labels are

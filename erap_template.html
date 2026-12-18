@@ -268,13 +268,14 @@ function intactnessBlock(I){
 }
 
 // Pressures are passed in already sorted (desc by pct) by the R side, same
-// convention as conservation-profiles' own 06_build_profile_html.R. Bar
-// width is relative to the largest pressure in this landscape, not a fixed
-// scale, so the top bar always reaches 100%.
+// convention as conservation-profiles' own 06_build_profile_html.R. Bars use
+// a fixed 0-100% scale so they compare across landscapes. Width follows the
+// displayed (1 dp) value: "0.0%" shows no bar, other values get a 2% minimum
+// so they stay visible.
 function pressuresBlock(list){
-  const max = Math.max(1, ...list.map(p => p.pct));
   const rows = list.map(p => {
-    const w = Math.max(2, Math.round(p.pct / max * 100));
+    const shown = Number(fx(p.pct));
+    const w = shown > 0 ? Math.min(100, Math.max(2, shown)) : 0;
     return `<div style="display:grid;grid-template-columns:1fr 42px;align-items:center;gap:10px;">
       <div><div style="font-size:11px;color:#eaf3e2;margin-bottom:3px;">${esc(p.name)}</div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.14);"><div style="height:100%;border-radius:3px;background:var(--pressure);width:${w}%;"></div></div></div>
       <div style="font-size:11px;text-align:right;color:#fff;font-weight:600;">${pctl(fxl(p.pct))}</div>
